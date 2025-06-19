@@ -7,12 +7,22 @@ from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
 from ament_index_python.packages import get_package_prefix
 from launch_ros.descriptions import ParameterValue
-
+import xacro
+from launch.actions import TimerAction
 
 def generate_launch_description():
 
+    package_name = "rb1_ros2_description"
     description_package_name = "rb1_ros2_description"
     install_dir = get_package_prefix(description_package_name)
+    controller_config = os.path.join(
+        get_package_share_directory(
+            "rb1_ros2_description"), "config", "rb1_controller.yaml"
+    )
+    robot_model_file = "rb1_ros2_base.urdf.xacro"
+    robot_description = os.path.join(get_package_share_directory(
+        package_name), "xacro", robot_model_file)
+    robot_description_config = xacro.process_file(robot_description)
 
     # This is to find the models inside the models folder in rb1_ros2_description package
     gazebo_models_path = os.path.join(description_package_name, 'models')
@@ -71,8 +81,74 @@ def generate_launch_description():
                    '-topic', robot_name_1+'/robot_description']
     )
 
+    controller = Node(
+            package="controller_manager",
+            executable="ros2_control_node",
+            parameters=[
+                {"robot_description": robot_description_config.toxml()}, controller_config],
+            output={
+                "stdout": "screen",
+                "stderr": "screen",
+            },
+        )
+
+    joint_state_broadcaster = TimerAction(
+    period=40.0,
+    actions=[
+        Node(
+            package="controller_manager",
+            executable="spawner",
+            arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
+        )
+    ]
+)
+
+    rb1_base_controller = TimerAction(
+        period=40.0,
+        actions=[
+            Node(
+                package="controller_manager",
+                executable="spawner",
+                arguments=[
+                    "rb1_base_controller",
+                    "--controller-manager", "/controller_manager"
+                ],
+                output="screen"
+            )
+        ]
+    )
+
+    elevator_controller_spawner = TimerAction(
+        period=50.0,
+        actions=[
+            Node(
+                package="controller_manager",
+                executable="spawner",
+                arguments=["elevator_position_controller", "--controller-manager", "/controller_manager"],
+                output="screen"
+            )
+        ]
+    )
+
+
+
+    state_publisher = Node(
+            package="robot_state_publisher",
+            executable="robot_state_publisher",
+            name="robot_state_publisher",
+            parameters=[
+                {"robot_description": robot_description_config.toxml()}],
+            output="screen")
+
+    
+
     return LaunchDescription([
         gazebo,
         rsp_robot1,
         spawn_robot1,
+        controller,
+        joint_state_broadcaster,
+        rb1_base_controller,
+        elevator_controller_spawner,
+        state_publisher
     ])
