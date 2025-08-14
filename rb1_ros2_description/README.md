@@ -1,9 +1,25 @@
-# The rb1_ros2_description package
+# RB1 ROS 2 Description
 
-This package contains a ROS2 robot model description for Robotnik's RB-1 mobile base.   
+## Introduction
+The **rb1_ros2_description** package provides the URDF/Xacro model, configuration files, and simulation launch setup for the RB1 mobile robot in **ROS 2** with Gazebo Classic.  
+It includes differential drive motion control and an elevator (lifting unit) controlled via `ros2_control`.  
+This package allows you to spawn the RB1 robot in Gazebo, activate its controllers, and command both driving and lifting motions.
 
-## Disclaimer:  
-This package only modifies/adapts files from these repositories/packages:  
-- [RobotnikAutomation/rb1_base_sim](https://github.com/RobotnikAutomation/rb1_base_sim) licensed under the BSD 2-Clause "Simplified" License
-- [RobotnikAutomation/rb1_base_common/rb1_base_description](https://github.com/RobotnikAutomation/rb1_base_common/tree/melodic-devel/rb1_base_description), licensed under the BSD License
-- [RobotnikAutomation/robotnik_sensors],(https://github.com/RobotnikAutomation/robotnik_sensors) licensed under the BSD License
+---
+
+## Installation
+
+### Prerequisites
+Before using this package, make sure you have:
+- **ROS 2 Galactic** installed
+- **Gazebo 11** installed
+- `gazebo_ros_pkgs` and `ros2_control` packages installed
+- A working ROS 2 workspace (e.g., `~/ros2_ws`)
+
+### Clone and build
+```bash
+cd ~/ros2_ws/src
+git clone <your_repository_url> rb1_ros2_description
+cd ~/ros2_ws
+colcon build
+source install/setup.bash
